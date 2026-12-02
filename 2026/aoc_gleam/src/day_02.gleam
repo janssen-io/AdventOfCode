@@ -1,24 +1,10 @@
-import gleam/dict.{type Dict}
+import gleam/dict
 import gleam/int
-import gleam/io
 import gleam/list
-import gleam/option.{None, Some}
-import gleam/order.{type Order}
-import gleam/result
+import gleam/pair
 import gleam/string
-import simplifile
 
-pub fn main() -> Result(String, simplifile.FileError) {
-  use contents <- result.try(simplifile.read("02.input"))
-  let #(a, b) = solve(contents)
-
-  io.println("Part 1: " <> int.to_string(a))
-  io.println("Part 2: " <> int.to_string(b))
-
-  Ok("Done")
-}
-
-pub fn solve(program: String) -> #(Int, Int) {
+pub fn solve_a(program: String) -> Int {
   let waypoints =
     "roygbv"
     |> string.to_graphemes
@@ -26,10 +12,20 @@ pub fn solve(program: String) -> #(Int, Int) {
 
   let steps = program |> string.to_graphemes
 
-  let #(a, _) = walk(waypoints, steps)
-  let #(b, _) = walk(waypoints, sort(waypoints, steps) |> echo)
+  let #(answer, _) = walk(waypoints, steps)
+  answer
+}
 
-  #(a, b)
+pub fn solve_b(program: String) -> Int {
+  let waypoints =
+    "roygbv"
+    |> string.to_graphemes
+    |> list.index_map(pair.new)
+
+  let steps = program |> string.to_graphemes
+
+  let #(answer, _) = walk(waypoints, sort(steps))
+  answer
 }
 
 pub fn walk(waypoints: List(#(String, Int)), steps: List(String)) {
@@ -44,7 +40,7 @@ pub fn walk(waypoints: List(#(String, Int)), steps: List(String)) {
   #(count + distance, next)
 }
 
-pub fn sort(waypoints: List(#(String, Int)), steps: List(String)) {
+pub fn sort(steps: List(String)) {
   let ranks =
     "rvbgyo"
     |> string.to_graphemes

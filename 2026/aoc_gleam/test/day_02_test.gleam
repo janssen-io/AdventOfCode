@@ -6,14 +6,26 @@ import gleam/string
 import simplifile
 
 pub fn day_02_example_test() {
-  assert day_02.solve("obbvb") == #(16, 0)
-  assert day_02.solve("roygbv") == #(11, 0)
-  assert day_02.solve("vbgyor") == #(30, 0)
-  assert day_02.solve("vvvvvv") == #(35, 0)
+  assert day_02.solve_a("obbvb") == 16
+  assert day_02.solve_a("roygbv") == 11
+  assert day_02.solve_a("vbgyor") == 30
+  assert day_02.solve_a("vvvvvv") == 35
 }
 
-pub fn day_01_example_test() {
+pub fn day_02_b_example_test() {
+  assert day_02.solve_b("vrvbvg") == 33
+  assert day_02.solve_b("groovyyoyo") == 55
+  assert day_02.solve_b("roygbvroygbvroygbv") == 103
+}
+
+// Intended to fail on clean checkout
+// Intended to not assert anything, only used to get answers
+pub fn day_02_input_test() {
   let assert Ok(contents) =
-    simplifile.read("input/02.input") |> result.map(string.trim)
-  assert day_02.solve(contents) == #(186_276, 193_050)
+    simplifile.read("input/02.input")
+    |> result.map(string.trim)
+
+  // do not commit answer
+  day_02.solve_a(contents) |> echo
+  day_02.solve_b(contents) |> echo
 }
