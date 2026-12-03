@@ -1,22 +1,19 @@
 import gleam/dict
-import gleam/int
 import gleam/io
 import gleam/list
-import gleam/order
 import gleam/string
 
 pub fn solve_a(program: String) -> Int {
   let grid = create_grid(string.split(program, "\n"))
-  let size = get_size(grid)
 
-  let trees = dict.filter(grid, fn(_, c) { c == "#" }) |> dict.keys
-  use grand_total, #(x, y) <- list.fold(trees, from: 0)
-  use count, distance <- int.range(
-    from: 1,
-    to: int.min(size.0 - x, size.1 - y) + 1,
-    with: grand_total,
-  )
-  case is_square_b(grid, x, y, distance, 0) {
+  let trees = dict.filter(grid, fn(_, c) { c == "#" })
+  use grand_total, tree <- list.fold(dict.keys(trees), from: 0)
+
+  let other_trees =
+    dict.filter(trees, fn(t, _) { t.0 > tree.0 && t.1 == tree.1 })
+  use count, other_tree <- list.fold(dict.keys(other_trees), from: grand_total)
+
+  case is_square_b(grid, tree, other_tree) {
     True -> count + 1
     False -> count
   }
@@ -24,21 +21,15 @@ pub fn solve_a(program: String) -> Int {
 
 pub fn solve_b(program: String) -> Int {
   let grid = create_grid(string.split(program, "\n"))
-  let size = get_size(grid)
 
-  let trees = dict.filter(grid, fn(_, c) { c == "#" }) |> dict.keys
-  use grand_total, #(x, y) <- list.fold(trees, from: 0)
-  use count_x, dx <- int.range(
-    from: 1,
-    to: int.min(size.0 - x, size.1 - y) + 1,
-    with: grand_total,
-  )
-  use count, dy <- int.range(
-    from: 0,
-    to: int.min(x, size.1 - y - dx) + 1,
-    with: count_x,
-  )
-  case is_square_b(grid, x, y, dx, dy) {
+  let trees = dict.filter(grid, fn(_, c) { c == "#" })
+  use grand_total, tree <- list.fold(dict.keys(trees), from: 0)
+
+  let other_trees =
+    dict.filter(trees, fn(t, _) { t.0 > tree.0 && t.1 >= tree.1 })
+  use count, other_tree <- list.fold(dict.keys(other_trees), from: grand_total)
+
+  case is_square_b(grid, tree, other_tree) {
     True -> count + 1
     False -> count
   }
@@ -46,14 +37,14 @@ pub fn solve_b(program: String) -> Int {
 
 fn is_square_b(
   grid: dict.Dict(#(Int, Int), String),
-  x: Int,
-  y: Int,
-  dx: Int,
-  dy: Int,
+  tree_a: #(Int, Int),
+  tree_b: #(Int, Int),
 ) -> Bool {
-  is_tree(grid, x + dx, y + dy)
-  && is_tree(grid, x + dx - dy, y + dy + dx)
-  && is_tree(grid, x - dy, y + dx)
+  let dx = tree_b.0 - tree_a.0
+  let dy = tree_b.1 - tree_a.1
+
+  is_tree(grid, tree_a.0 + dx - dy, tree_a.1 + dy + dx)
+  && is_tree(grid, tree_a.0 - dy, tree_a.1 + dx)
 }
 
 // .#...
@@ -67,19 +58,6 @@ fn is_tree(grid: dict.Dict(#(Int, Int), String), x: Int, y: Int) -> Bool {
     Ok("#") -> True
     _ -> False
   }
-}
-
-fn get_size(grid: dict.Dict(#(Int, Int), String)) -> #(Int, Int) {
-  let assert Ok(range) =
-    dict.keys(grid)
-    |> list.max(fn(a, b) {
-      case int.compare(a.0, b.0) {
-        order.Eq -> int.compare(a.1, b.1)
-        otherwise -> otherwise
-      }
-    })
-
-  range
 }
 
 fn create_grid(lines: List(String)) -> dict.Dict(#(Int, Int), String) {
