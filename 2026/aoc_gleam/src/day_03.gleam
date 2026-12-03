@@ -16,42 +16,32 @@ pub fn solve_a(program: String) -> Int {
     to: int.min(size.0 - x, size.1 - y) + 1,
     with: subtotal,
   )
-  case is_square(grid, x, y, distance) {
+  case is_square_b(grid, x, y, distance, 0) {
     True -> count + 1
     False -> count
   }
 }
 
 pub fn solve_b(program: String) -> Int {
-  // dy = 0 case
-  let total_a = solve_a(program)
-
-  // rotated cases
   let grid = create_grid(string.split(program, "\n"))
   let size = get_size(grid)
 
-  use grand_total, x <- int.range(0, size.0, with: total_a)
+  use grand_total, x <- int.range(0, size.0, with: 0)
   use subtotal, y <- int.range(0, size.1, with: grand_total)
-  use count_x, dx <- int.range(from: 1, to: size.0, with: subtotal)
-  use count, dy <- int.range(from: 1, to: size.1, with: count_x)
+  use count_x, dx <- int.range(
+    from: 1,
+    to: int.min(size.0 - x, size.1 - y) + 1,
+    with: subtotal,
+  )
+  use count, dy <- int.range(
+    from: 0,
+    to: int.min(x, size.1 - y - dx) + 1,
+    with: count_x,
+  )
   case is_square_b(grid, x, y, dx, dy) {
-    True -> {
-      count + 1
-    }
+    True -> count + 1
     False -> count
   }
-}
-
-fn is_square(
-  grid: dict.Dict(#(Int, Int), String),
-  x: Int,
-  y: Int,
-  distance: Int,
-) -> Bool {
-  is_tree(grid, x, y)
-  && is_tree(grid, x + distance, y)
-  && is_tree(grid, x, y + distance)
-  && is_tree(grid, x + distance, y + distance)
 }
 
 fn is_square_b(
