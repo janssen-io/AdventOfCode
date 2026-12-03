@@ -2,56 +2,44 @@ import gleam/list
 import gleam/set
 import gleam/string
 
-pub fn solve_a(program: String) -> Int {
-  let grid = create_grid(string.split(program, "\n"))
-  use grand_total, tree <- set.fold(grid, from: 0)
-
-  let other_trees = set.filter(grid, fn(t) { t.0 > tree.0 && t.1 == tree.1 })
-  use count, other_tree <- set.fold(other_trees, from: grand_total)
-
-  count + is_square(grid, tree, other_tree)
+type Point {
+  Point(x: Int, y: Int)
 }
 
-pub fn solve_b(program: String) -> Int {
-  let grid = create_grid(string.split(program, "\n"))
-  use grand_total, tree <- set.fold(grid, from: 0)
+type Forest =
+  set.Set(Point)
 
-  let other_trees = set.filter(grid, fn(t) { t.0 > tree.0 && t.1 >= tree.1 })
-  use count, other_tree <- set.fold(other_trees, from: grand_total)
-
-  count + is_square(grid, tree, other_tree)
+pub fn solve_a(input: String) -> Int {
+  count_squares(parse(input), fn(a, b) { b.y == a.y })
 }
 
-fn is_square(
-  grid: set.Set(#(Int, Int)),
-  tree_a: #(Int, Int),
-  tree_b: #(Int, Int),
-) -> Int {
-  let dx = tree_b.0 - tree_a.0
-  let dy = tree_b.1 - tree_a.1
+pub fn solve_b(input: String) -> Int {
+  count_squares(parse(input), fn(a, b) { b.y >= a.y })
+}
 
-  case
-    is_tree(grid, tree_a.0 + dx - dy, tree_a.1 + dy + dx)
-    && is_tree(grid, tree_a.0 - dy, tree_a.1 + dx)
-  {
-    True -> 1
-    False -> 0
+fn count_squares(forest: Forest, b_allowed: fn(Point, Point) -> Bool) -> Int {
+  use total, a <- set.fold(forest, from: 0)
+  let candidates = set.filter(forest, fn(b) { b.x > a.x && b_allowed(a, b) })
+  use total, b <- set.fold(candidates, from: total)
+  case is_square(forest, a, b) {
+    True -> total + 1
+    False -> total
   }
 }
 
-fn is_tree(grid: set.Set(#(Int, Int)), x: Int, y: Int) -> Bool {
-  set.contains(grid, #(x, y))
+fn is_square(forest: Forest, a: Point, b: Point) -> Bool {
+  let side = b.x - a.x
+  let tilt = b.y - a.y
+  let c = Point(b.x - tilt, b.y + side)
+  let d = Point(a.x - tilt, a.y + side)
+  set.contains(forest, c) && set.contains(forest, d)
 }
 
-fn create_grid(lines: List(String)) -> set.Set(#(Int, Int)) {
-  let gs =
-    lines
-    |> list.map(string.to_graphemes)
-
-  use grid, chars, y <- list.index_fold(gs, set.new())
-  use grid, char, x <- list.index_fold(chars, grid)
+fn parse(input: String) -> Forest {
+  use forest, line, y <- list.index_fold(string.split(input, "\n"), set.new())
+  use forest, char, x <- list.index_fold(string.to_graphemes(line), forest)
   case char {
-    "#" -> set.insert(grid, #(x, y))
-    _ -> grid
+    "#" -> set.insert(forest, Point(x, y))
+    _ -> forest
   }
 }
