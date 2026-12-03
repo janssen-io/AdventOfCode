@@ -1,85 +1,57 @@
-import gleam/dict
-import gleam/io
 import gleam/list
+import gleam/set
 import gleam/string
 
 pub fn solve_a(program: String) -> Int {
   let grid = create_grid(string.split(program, "\n"))
+  use grand_total, tree <- set.fold(grid, from: 0)
 
-  let trees = dict.filter(grid, fn(_, c) { c == "#" })
-  use grand_total, tree <- list.fold(dict.keys(trees), from: 0)
+  let other_trees = set.filter(grid, fn(t) { t.0 > tree.0 && t.1 == tree.1 })
+  use count, other_tree <- set.fold(other_trees, from: grand_total)
 
-  let other_trees =
-    dict.filter(trees, fn(t, _) { t.0 > tree.0 && t.1 == tree.1 })
-  use count, other_tree <- list.fold(dict.keys(other_trees), from: grand_total)
-
-  case is_square_b(grid, tree, other_tree) {
-    True -> count + 1
-    False -> count
-  }
+  count + is_square(grid, tree, other_tree)
 }
 
 pub fn solve_b(program: String) -> Int {
   let grid = create_grid(string.split(program, "\n"))
+  use grand_total, tree <- set.fold(grid, from: 0)
 
-  let trees = dict.filter(grid, fn(_, c) { c == "#" })
-  use grand_total, tree <- list.fold(dict.keys(trees), from: 0)
+  let other_trees = set.filter(grid, fn(t) { t.0 > tree.0 && t.1 >= tree.1 })
+  use count, other_tree <- set.fold(other_trees, from: grand_total)
 
-  let other_trees =
-    dict.filter(trees, fn(t, _) { t.0 > tree.0 && t.1 >= tree.1 })
-  use count, other_tree <- list.fold(dict.keys(other_trees), from: grand_total)
-
-  case is_square_b(grid, tree, other_tree) {
-    True -> count + 1
-    False -> count
-  }
+  count + is_square(grid, tree, other_tree)
 }
 
-fn is_square_b(
-  grid: dict.Dict(#(Int, Int), String),
+fn is_square(
+  grid: set.Set(#(Int, Int)),
   tree_a: #(Int, Int),
   tree_b: #(Int, Int),
-) -> Bool {
+) -> Int {
   let dx = tree_b.0 - tree_a.0
   let dy = tree_b.1 - tree_a.1
 
-  is_tree(grid, tree_a.0 + dx - dy, tree_a.1 + dy + dx)
-  && is_tree(grid, tree_a.0 - dy, tree_a.1 + dx)
-}
-
-// .#...
-// ....#
-// .....
-// #....
-// ...#.
-
-fn is_tree(grid: dict.Dict(#(Int, Int), String), x: Int, y: Int) -> Bool {
-  case dict.get(grid, #(x, y)) {
-    Ok("#") -> True
-    _ -> False
+  case
+    is_tree(grid, tree_a.0 + dx - dy, tree_a.1 + dy + dx)
+    && is_tree(grid, tree_a.0 - dy, tree_a.1 + dx)
+  {
+    True -> 1
+    False -> 0
   }
 }
 
-fn create_grid(lines: List(String)) -> dict.Dict(#(Int, Int), String) {
+fn is_tree(grid: set.Set(#(Int, Int)), x: Int, y: Int) -> Bool {
+  set.contains(grid, #(x, y))
+}
+
+fn create_grid(lines: List(String)) -> set.Set(#(Int, Int)) {
   let gs =
     lines
     |> list.map(string.to_graphemes)
 
-  use grid, chars, y <- list.index_fold(gs, dict.new())
+  use grid, chars, y <- list.index_fold(gs, set.new())
   use grid, char, x <- list.index_fold(chars, grid)
-  dict.insert(grid, #(x, y), char)
-}
-
-fn debug_grid(grid: dict.Dict(#(Int, Int), String), x: Int, y: Int) -> Nil {
-  case dict.get(grid, #(x, y)), x {
-    Ok(char), _ -> {
-      io.print(char)
-      debug_grid(grid, x + 1, y)
-    }
-    Error(_), 0 -> Nil
-    Error(_), _ -> {
-      io.println("")
-      debug_grid(grid, 0, y + 1)
-    }
+  case char {
+    "#" -> set.insert(grid, #(x, y))
+    _ -> grid
   }
 }
