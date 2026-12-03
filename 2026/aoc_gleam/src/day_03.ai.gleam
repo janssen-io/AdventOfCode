@@ -16,137 +16,111 @@
 // 3. A tighter row limit. You already stopped going down when dy > x (D would fall off the left
 //    edge); that part is the same. It now also stops when the square would go past the bottom
 //    (dy ≤ maxY - y - 1).
-// 4. Skipping trees too far right. A tree B that would push corner C below the map is skipped.
-//    That one is a skip, not a stop, so those trees are still walked over.
-// 5. Less overhead per step. There's no in_range closure call on every step, no sort, and no set
+// 4. Less overhead per step. There's no in_range closure call on every step, no sort, and no set
 //    to build.
 
 import gleam/int
 import gleam/list
 import gleam/string
 
-pub fn solve_a(program: String) -> Int {
-  solve(program, False)
+pub fn solve_a(input: String) -> Int {
+  count_squares(input, tilted: False)
 }
 
-pub fn solve_b(program: String) -> Int {
-  solve(program, True)
+pub fn solve_b(input: String) -> Int {
+  count_squares(input, tilted: True)
 }
 
-fn solve(program: String, rotated: Bool) -> Int {
-  let lines = string.split(program, "\n")
-  let stride = case lines {
-    [first, ..] -> string.byte_size(first) + 1
-    [] -> 1
-  }
-  let grid = Grid(<<program:utf8>>, stride, list.length(lines) - 1, rotated)
-  // Each row holds the x of its trees, largest first.
-  let rows = list.map(lines, fn(line) { tree_xs(<<line:utf8>>, 0, []) })
-  count_rows(grid, rows, 0, 0)
+type Point {
+  Point(x: Int, y: Int)
 }
 
-type Grid {
-  Grid(bytes: BitArray, stride: Int, max_y: Int, rotated: Bool)
+// `map` is the raw input, used for "is there a tree here?" lookups.
+// `rows` holds each row's tree x's, rightmost first.
+type Forest {
+  Forest(map: BitArray, width: Int, height: Int, rows: List(List(Int)))
 }
 
-fn tree_xs(line: BitArray, x: Int, acc: List(Int)) -> List(Int) {
-  case line {
-    <<"#", rest:bytes>> -> tree_xs(rest, x + 1, [x, ..acc])
-    <<_, rest:bytes>> -> tree_xs(rest, x + 1, acc)
-    _ -> acc
-  }
+// Every square is counted once, from its top corner A.
+fn count_squares(input: String, tilted tilted: Bool) -> Int {
+  let forest = parse(input)
+  use total, row, y <- list.index_fold(forest.rows, 0)
+
+  let rows_from_here = list.drop(forest.rows, y)
+  use total, x <- list.fold(row, total)
+
+  total + count_squares_from(forest, Point(x, y), rows_from_here, tilted)
 }
 
-fn count_rows(grid: Grid, rows: List(List(Int)), y: Int, acc: Int) -> Int {
-  case rows {
-    [] -> acc
-    [row, ..below] ->
-      count_rows(grid, below, y + 1, count_row(grid, row, rows, y, acc))
-  }
-}
-
-// A = (ax, y) is the topmost corner; B is a tree to its right, dy rows down.
-fn count_row(
-  grid: Grid,
-  row: List(Int),
-  rows: List(List(Int)),
-  y: Int,
-  acc: Int,
+// Corner B is `tilt` rows below A and to its right; `side` is its x-distance.
+// Corners go clockwise: A (top), B (right), C (bottom), D (left).
+fn count_squares_from(
+  forest: Forest,
+  a: Point,
+  rows_from_a: List(List(Int)),
+  tilted: Bool,
 ) -> Int {
-  case row {
-    [] -> acc
-    [ax, ..rest] -> {
-      // dy <= ax keeps D inside the left edge; dx >= 1 keeps C above the bottom.
-      let max_dy = case grid.rotated {
-        True -> int.min(ax, grid.max_y - y - 1)
-        False -> 0
+  // Tilting moves D left by `tilt`, so it can't exceed a.x.
+  let max_tilt = case tilted {
+    True -> int.min(a.x, forest.height - a.y - 2)
+    False -> 0
+  }
+  use count, row, tilt <- list.index_fold(
+    list.take(rows_from_a, max_tilt + 1),
+    0,
+  )
+  // Rightmost first, so stop as soon as B is no longer right of A.
+  use count, bx <- list.fold_until(row, count)
+  case bx > a.x {
+    False -> list.Stop(count)
+    True ->
+      case is_square(forest, a, Point(bx, a.y + tilt)) {
+        True -> list.Continue(count + 1)
+        False -> list.Continue(count)
       }
-      count_row(
-        grid,
-        rest,
-        rows,
-        y,
-        count_b_rows(grid, ax, y, rows, 0, max_dy, acc),
-      )
-    }
   }
 }
 
-fn count_b_rows(
-  grid: Grid,
-  ax: Int,
-  ay: Int,
-  rows: List(List(Int)),
-  dy: Int,
-  max_dy: Int,
-  acc: Int,
-) -> Int {
-  case rows {
-    [row, ..below] if dy <= max_dy ->
-      count_b_rows(
-        grid,
-        ax,
-        ay,
-        below,
-        dy + 1,
-        max_dy,
-        count_bs(grid, ax, ay, dy, ax + grid.max_y - ay - dy, row, acc),
-      )
-    _ -> acc
-  }
+fn is_square(forest: Forest, a: Point, b: Point) -> Bool {
+  let side = b.x - a.x
+  let tilt = b.y - a.y
+  let c = Point(b.x - tilt, b.y + side)
+  let d = Point(a.x - tilt, a.y + side)
+  is_tree(forest, c) && is_tree(forest, d)
 }
 
-// Row is largest-x first: skip B's that push C off the bottom, stop at dx <= 0.
-fn count_bs(
-  grid: Grid,
-  ax: Int,
-  ay: Int,
-  dy: Int,
-  max_bx: Int,
-  row: List(Int),
-  acc: Int,
-) -> Int {
-  case row {
-    [bx, ..rest] if bx > max_bx -> count_bs(grid, ax, ay, dy, max_bx, rest, acc)
-    [bx, ..rest] if bx > ax -> {
-      let dx = bx - ax
-      let acc = case
-        is_tree(grid, ax - dy, ay + dx) && is_tree(grid, bx - dy, ay + dy + dx)
-      {
-        True -> acc + 1
-        False -> acc
-      }
-      count_bs(grid, ax, ay, dy, max_bx, rest, acc)
-    }
-    _ -> acc
-  }
-}
-
-// The bounds above keep x in 0..width, so the offset never lands on a newline.
-fn is_tree(grid: Grid, x: Int, y: Int) -> Bool {
-  let offset = y * grid.stride + x
-  case grid.bytes {
+// Row y starts at byte y * (width + 1): each earlier row ends in a newline.
+// Points below the map run past the end of the input and aren't trees.
+fn is_tree(forest: Forest, p: Point) -> Bool {
+  let offset = p.y * { forest.width + 1 } + p.x
+  case forest.map {
     <<_:bytes-size(offset), "#", _:bytes>> -> True
     _ -> False
+  }
+}
+
+fn parse(input: String) -> Forest {
+  let lines = string.split(input, "\n")
+  let width = case lines {
+    [first, ..] -> string.byte_size(first)
+    [] -> 0
+  }
+  Forest(
+    map: <<input:utf8>>,
+    width:,
+    height: list.length(lines),
+    rows: list.map(lines, tree_xs),
+  )
+}
+
+fn tree_xs(line: String) -> List(Int) {
+  tree_xs_loop(<<line:utf8>>, 0, [])
+}
+
+fn tree_xs_loop(line: BitArray, x: Int, xs: List(Int)) -> List(Int) {
+  case line {
+    <<"#", rest:bytes>> -> tree_xs_loop(rest, x + 1, [x, ..xs])
+    <<_, rest:bytes>> -> tree_xs_loop(rest, x + 1, xs)
+    _ -> xs
   }
 }
