@@ -3,38 +3,77 @@ import gleam/int
 import gleam/io
 import gleam/list
 import gleam/order
-import gleam/pair
 import gleam/string
 
 pub fn solve_a(program: String) -> Int {
-  let grid = create_grid(string.split(program, "\n"), dict.new())
+  let grid = create_grid(string.split(program, "\n"))
   let size = get_size(grid)
 
-  use total, x <- int.range(0, size.0, with: 0)
-  use total, y <- int.range(0, size.1, with: total)
-  use total, distance <- int.range(1, size.0 - x + 1, with: total)
+  use grand_total, x <- int.range(0, size.0, with: 0)
+  use subtotal, y <- int.range(0, size.1, with: grand_total)
+  use count, distance <- int.range(
+    from: 1,
+    to: int.min(size.0 - x, size.1 - y) + 1,
+    with: subtotal,
+  )
   case is_square(grid, x, y, distance) {
-    True -> total + 1
-    False -> total
+    True -> count + 1
+    False -> count
   }
 }
 
-fn is_square(grid, x, y, distance) -> Bool {
-  case is_tree(grid, x, y) {
+pub fn solve_b(program: String) -> Int {
+  // dy = 0 case
+  let total_a = solve_a(program)
+
+  // rotated cases
+  let grid = create_grid(string.split(program, "\n"))
+  let size = get_size(grid)
+
+  use grand_total, x <- int.range(0, size.0, with: total_a)
+  use subtotal, y <- int.range(0, size.1, with: grand_total)
+  use count_x, dx <- int.range(from: 1, to: size.0, with: subtotal)
+  use count, dy <- int.range(from: 1, to: size.1, with: count_x)
+  case is_square_b(grid, x, y, dx, dy) {
     True -> {
-      let tr = is_tree(grid, x + distance, y)
-      let bl = is_tree(grid, x, y + distance)
-      let br = is_tree(grid, x + distance, y + distance)
-      case tr, bl, br {
-        True, True, True -> True
-        _, _, _ -> False
-      }
+      count + 1
     }
-    False -> False
+    False -> count
   }
 }
 
-fn is_tree(grid, x, y) -> Bool {
+fn is_square(
+  grid: dict.Dict(#(Int, Int), String),
+  x: Int,
+  y: Int,
+  distance: Int,
+) -> Bool {
+  is_tree(grid, x, y)
+  && is_tree(grid, x + distance, y)
+  && is_tree(grid, x, y + distance)
+  && is_tree(grid, x + distance, y + distance)
+}
+
+fn is_square_b(
+  grid: dict.Dict(#(Int, Int), String),
+  x: Int,
+  y: Int,
+  dx: Int,
+  dy: Int,
+) -> Bool {
+  is_tree(grid, x, y)
+  && is_tree(grid, x + dx, y + dy)
+  && is_tree(grid, x + dx - dy, y + dy + dx)
+  && is_tree(grid, x - dy, y + dx)
+}
+
+// .#...
+// ....#
+// .....
+// #....
+// ...#.
+
+fn is_tree(grid: dict.Dict(#(Int, Int), String), x: Int, y: Int) -> Bool {
   case dict.get(grid, #(x, y)) {
     Ok("#") -> True
     _ -> False
@@ -54,11 +93,7 @@ fn get_size(grid: dict.Dict(#(Int, Int), String)) -> #(Int, Int) {
   range
 }
 
-pub fn solve_b(program: String) -> Int {
-  solve_a(program)
-}
-
-fn create_grid(lines: List(String), grid) -> dict.Dict(#(Int, Int), String) {
+fn create_grid(lines: List(String)) -> dict.Dict(#(Int, Int), String) {
   let gs =
     lines
     |> list.map(string.to_graphemes)

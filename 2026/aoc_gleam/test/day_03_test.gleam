@@ -11,8 +11,15 @@ pub fn day_03_example_test() {
 }
 
 pub fn day_03_b_example_test() {
-  assert day_03.solve_b("#.#.#\n.....\n#.#.#\n.....\n#.#.#") == 5
-  assert day_03.solve_b("#####\n#####\n#####\n#####\n#####") == 30
+  assert day_03.solve_b(".#...\n....#\n.....\n#....\n...#.") == 1
+  assert day_03.solve_b(
+      "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..",
+    )
+    == 6
+  assert day_03.solve_b(
+      "#######\n#######\n#######\n#######\n#######\n#######\n#######",
+    )
+    == 196
 }
 
 // Intended to fail on clean checkout
