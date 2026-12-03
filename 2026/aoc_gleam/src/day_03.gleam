@@ -9,12 +9,12 @@ pub fn solve_a(program: String) -> Int {
   let grid = create_grid(string.split(program, "\n"))
   let size = get_size(grid)
 
-  use grand_total, x <- int.range(0, size.0, with: 0)
-  use subtotal, y <- int.range(0, size.1, with: grand_total)
+  let trees = dict.filter(grid, fn(_, c) { c == "#" }) |> dict.keys
+  use grand_total, #(x, y) <- list.fold(trees, from: 0)
   use count, distance <- int.range(
     from: 1,
     to: int.min(size.0 - x, size.1 - y) + 1,
-    with: subtotal,
+    with: grand_total,
   )
   case is_square_b(grid, x, y, distance, 0) {
     True -> count + 1
@@ -26,12 +26,12 @@ pub fn solve_b(program: String) -> Int {
   let grid = create_grid(string.split(program, "\n"))
   let size = get_size(grid)
 
-  use grand_total, x <- int.range(0, size.0, with: 0)
-  use subtotal, y <- int.range(0, size.1, with: grand_total)
+  let trees = dict.filter(grid, fn(_, c) { c == "#" }) |> dict.keys
+  use grand_total, #(x, y) <- list.fold(trees, from: 0)
   use count_x, dx <- int.range(
     from: 1,
     to: int.min(size.0 - x, size.1 - y) + 1,
-    with: subtotal,
+    with: grand_total,
   )
   use count, dy <- int.range(
     from: 0,
@@ -51,8 +51,7 @@ fn is_square_b(
   dx: Int,
   dy: Int,
 ) -> Bool {
-  is_tree(grid, x, y)
-  && is_tree(grid, x + dx, y + dy)
+  is_tree(grid, x + dx, y + dy)
   && is_tree(grid, x + dx - dy, y + dy + dx)
   && is_tree(grid, x - dy, y + dx)
 }
