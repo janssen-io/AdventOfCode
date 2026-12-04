@@ -18,7 +18,15 @@ pub fn solve_a(input: String) -> Int {
 }
 
 pub fn solve_b(input: String) -> Int {
-  todo
+  let cost =
+    input
+    |> string.trim
+    |> string.split("\n")
+    |> string.join("")
+    |> bit_array.from_string
+    |> calculate_cycle_size(1)
+
+  cost
 }
 
 fn calculate_cycle_size(barcode: BitArray, size: Int) -> Int {
