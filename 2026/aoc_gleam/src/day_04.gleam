@@ -1,29 +1,26 @@
 import gleam/bit_array
 import gleam/int
 import gleam/list
-import gleam/string
+
+import internal/barray
 
 const any: Int = 63
 
-pub fn solve_a(input: String) -> Int {
-  let cost =
-    input
-    |> string.split("\n")
-    |> list.map(bit_array.from_string)
-    |> list.map(calculate_cycle_size(_, 1))
-    |> int.sum
+const lf: Int = 10
 
-  cost
+pub fn solve_a(input: String) -> Int {
+  input
+  |> bit_array.from_string
+  |> barray.split_reverse(lf)
+  |> list.map(calculate_cycle_size(_, 1))
+  |> int.sum
 }
 
 pub fn solve_b(input: String) -> Int {
-  let cost =
-    input
-    |> string.replace("\n", "")
-    |> bit_array.from_string
-    |> calculate_cycle_size(1)
-
-  cost
+  input
+  |> bit_array.from_string
+  |> barray.filter(fn(c) { c != lf })
+  |> calculate_cycle_size(1)
 }
 
 fn calculate_cycle_size(barcode: BitArray, size: Int) -> Int {
@@ -47,25 +44,26 @@ pub fn is_repeating(barcode: BitArray, size: Int, digit: Int) -> Bool {
   case barcode {
     // empty
     <<>> -> True
-    // singletons
+
+    // singletons - not strictly necessary to check separately.
     <<_:int>> if digit == any -> True
     <<c:int>> if c == any -> True
     <<c:int>> if c == digit -> True
 
     // cycle-able tails
-    <<c, _:bytes-size(size - 1), tail:bytes>> if digit == any ->
+    <<c:int, _:bytes-size(size - 1), tail:bytes>> if digit == any ->
       is_repeating(tail, size, c)
 
-    <<c, _:bytes-size(size - 1), tail:bytes>> if c == any ->
+    <<c:int, _:bytes-size(size - 1), tail:bytes>> if c == any ->
       is_repeating(tail, size, digit)
 
-    <<c, _:bytes-size(size - 1), tail:bytes>> if c == digit ->
+    <<c:int, _:bytes-size(size - 1), tail:bytes>> if c == digit ->
       is_repeating(tail, size, digit)
 
     // short tails
-    <<_, _:bytes>> if digit == any -> True
-    <<c, _:bytes>> if c == any -> True
-    <<c, _:bytes>> if c == digit -> True
+    <<_:int, _:bytes>> if digit == any -> True
+    <<c:int, _:bytes>> if c == any -> True
+    <<c:int, _:bytes>> if c == digit -> True
 
     // No match
     _ -> False

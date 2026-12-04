@@ -32,7 +32,9 @@ The puzzle inputs are not in git. Before you start, put your inputs in
 
 ```sh
 gleam test  # Run the tests and show the answers.
-gleam dev   # Measure the time of each solved part.
+gleam dev          # Measure every solved day (fastest of 20 runs).
+gleam dev 100      # Measure every solved day (fastest of 100 runs).
+gleam dev 100 4    # Measure day 4 (fastest of 100 runs).
 ```
 
 Some tests read a file from `input/`. If the file is not there, the test fails.
@@ -41,8 +43,9 @@ This is intentional.
 ## Measure and profile
 
 - `gleam dev` runs `dev/aoc_gleam_dev.gleam`. It shows the time of each part.
-  When you solve a new day, add the day to this file. Then update the table
-  above.
+  It uses 20 runs by default. Pass a positive run count to change it. Add a day
+  number to run only that day, such as `gleam dev 100 4` for day 4 with 100 runs.
+  When you solve a new day, add it to this file and update the table above.
 - `src/internal/bench.gleam` has the timing helpers. Use
   `bench.time` for one run and `bench.best_of` for the fastest of many runs.
 - To find where the time goes, use the Erlang profiler. Refer to

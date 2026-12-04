@@ -1,5 +1,6 @@
-//// Benchmarks every solved part on its input: `gleam dev`.
+//// Benchmarks solved parts: `gleam dev [RUNS] [DAY]`.
 
+import argv
 import day_01
 import day_02
 import day_03
@@ -8,32 +9,80 @@ import day_04
 import gleam/float
 import gleam/int
 import gleam/io
+import gleam/option
 import gleam/string
 import internal/bench
 import simplifile
 
-const runs = 20
+const default_runs = 20
 
 pub fn main() -> Nil {
+  let arguments = argv.load().arguments
+  let runs = parse_runs(arguments)
+  let day = parse_day(arguments)
   io.println("Fastest of " <> int.to_string(runs) <> " runs:")
-  with_input("input/01.example", fn(input) {
-    report("Day 01 A", fn() { day_01.solve_a(input) })
-    report("Day 01 B", fn() { day_01.solve_b(input) })
-  })
-  with_input("input/02.input", fn(input) {
-    report("Day 02 A", fn() { day_02.solve_a(input) })
-    report("Day 02 B", fn() { day_02.solve_b(input) })
-  })
-  with_input("input/03.input", fn(input) {
-    report("Day 03 A", fn() { day_03.solve_a(input) })
-    report("Day 03 B", fn() { day_03.solve_b(input) })
-    report("Day 03 A (AI)", fn() { day_03_ai.solve_a(input) })
-    report("Day 03 B (AI)", fn() { day_03_ai.solve_b(input) })
-  })
-  with_input("input/04.input", fn(input) {
-    report("Day 04 A", fn() { day_04.solve_a(input) })
-    report("Day 04 B", fn() { day_04.solve_b(input) })
-  })
+  case day {
+    option.Some(day) -> run_day(day, runs)
+    option.None -> {
+      run_day(1, runs)
+      run_day(2, runs)
+      run_day(3, runs)
+      run_day(4, runs)
+    }
+  }
+}
+
+fn run_day(day: Int, runs: Int) -> Nil {
+  case day {
+    1 ->
+      with_input("input/01.example", fn(input) {
+        report("Day 01 A", runs, fn() { day_01.solve_a(input) })
+        report("Day 01 B", runs, fn() { day_01.solve_b(input) })
+      })
+    2 ->
+      with_input("input/02.input", fn(input) {
+        report("Day 02 A", runs, fn() { day_02.solve_a(input) })
+        report("Day 02 B", runs, fn() { day_02.solve_b(input) })
+      })
+    3 ->
+      with_input("input/03.input", fn(input) {
+        report("Day 03 A", runs, fn() { day_03.solve_a(input) })
+        report("Day 03 B", runs, fn() { day_03.solve_b(input) })
+        report("Day 03 A (AI)", runs, fn() { day_03_ai.solve_a(input) })
+        report("Day 03 B (AI)", runs, fn() { day_03_ai.solve_b(input) })
+      })
+    4 ->
+      with_input("input/04.input", fn(input) {
+        report("Day 04 A", runs, fn() { day_04.solve_a(input) })
+        report("Day 04 B", runs, fn() { day_04.solve_b(input) })
+      })
+    _ -> io.println("Unknown day. Available days: 1, 2, 3, 4.")
+  }
+}
+
+fn parse_runs(arguments: List(String)) -> Int {
+  case arguments {
+    [first, ..] ->
+      case int.parse(first) {
+        Ok(count) if count > 0 -> count
+        _ -> default_runs
+      }
+    [] -> default_runs
+  }
+}
+
+fn parse_day(arguments: List(String)) -> option.Option(Int) {
+  case arguments {
+    [_, day, ..] -> parse_positive_int(day)
+    _ -> option.None
+  }
+}
+
+fn parse_positive_int(value: String) -> option.Option(Int) {
+  case int.parse(value) {
+    Ok(number) if number > 0 -> option.Some(number)
+    _ -> option.None
+  }
 }
 
 // Puzzle inputs are not in git, so a missing file is skipped, not a crash.
@@ -44,9 +93,9 @@ fn with_input(path: String, run: fn(String) -> Nil) -> Nil {
   }
 }
 
-fn report(label: String, solve: fn() -> a) -> Nil {
+fn report(label: String, runs: Int, solve: fn() -> a) -> Nil {
   let ms = int.to_float(bench.best_of(runs, solve)) /. 1000.0
   io.println(
-    label <> ": " <> float.to_string(float.to_precision(ms, 2)) <> " ms",
+    label <> ": " <> float.to_string(float.to_precision(ms, 4)) <> " ms",
   )
 }
