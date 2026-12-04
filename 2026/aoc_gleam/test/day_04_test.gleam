@@ -13,33 +13,33 @@ fn at(map: BitArray, at: Int) -> Int {
 
 pub fn day_04_repeat_test() {
   let code = "rgbrgbrgb" |> bit_array.from_string
-  assert day_04.is_first_repeating(code, 3, at(roygbv, 0), True)
-  assert day_04.is_first_repeating(code, 6, at(roygbv, 0), True)
-  assert day_04.is_first_repeating(code, 2, at(roygbv, 0), True) == False
-  assert day_04.is_first_repeating(code, 20, at(roygbv, 0), True) == True
+  assert day_04.is_repeating(code, 3, at(roygbv, 0))
+  assert day_04.is_repeating(code, 6, at(roygbv, 0))
+  assert day_04.is_repeating(code, 2, at(roygbv, 0)) == False
+  assert day_04.is_repeating(code, 20, at(roygbv, 0))
 }
 
 pub fn day_04_cycle_test() {
   let code = "rgbrgbrgb" |> bit_array.from_string
-  assert day_04.is_cycle(code, 3) == True
-  assert day_04.is_cycle(code, 6)
-  assert day_04.is_cycle(code, 1) == False
-  assert day_04.is_cycle(code, 2) == False
-  assert day_04.is_cycle(code, 4) == False
+  assert day_04.is_cycle_from(code, 3, 0) == True
+  assert day_04.is_cycle_from(code, 6, 0)
+  assert day_04.is_cycle_from(code, 1, 0) == False
+  assert day_04.is_cycle_from(code, 2, 0) == False
+  assert day_04.is_cycle_from(code, 4, 0) == False
 
   let code = "?gbr?brg?" |> bit_array.from_string
-  assert day_04.is_cycle(code, 3)
-  assert day_04.is_cycle(code, 6)
-  assert day_04.is_cycle(code, 1) == False
-  assert day_04.is_cycle(code, 2) == False
-  assert day_04.is_cycle(code, 4) == False
+  assert day_04.is_cycle_from(code, 3, 0)
+  assert day_04.is_cycle_from(code, 6, 0)
+  assert day_04.is_cycle_from(code, 1, 0) == False
+  assert day_04.is_cycle_from(code, 2, 0) == False
+  assert day_04.is_cycle_from(code, 4, 0) == False
 
   let code = "rgbr?brg?" |> bit_array.from_string
-  assert day_04.is_cycle(code, 3)
-  assert day_04.is_cycle(code, 6)
-  assert day_04.is_cycle(code, 1) == False
-  assert day_04.is_cycle(code, 2) == False
-  assert day_04.is_cycle(code, 4) == False
+  assert day_04.is_cycle_from(code, 3, 0)
+  assert day_04.is_cycle_from(code, 6, 0)
+  assert day_04.is_cycle_from(code, 1, 0) == False
+  assert day_04.is_cycle_from(code, 2, 0) == False
+  assert day_04.is_cycle_from(code, 4, 0) == False
 }
 
 pub fn day_04_example_test() {
