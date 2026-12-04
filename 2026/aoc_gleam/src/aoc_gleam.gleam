@@ -1,5 +1,5 @@
-import day_01
+import gleam/io
 
 pub fn main() {
-  day_01.main()
+  io.println("Hello World")
 }

@@ -22,12 +22,8 @@ The times are the fastest of 20 runs on the real input, on my laptop
 Day 03 has two versions:
 
 - `src/day_03.gleam` is my own solution. It is easy to read.
-- `src/day_03.ai.gleam` is an AI-optimized version. Part B is approximately 15
+- `src/day_03_ai.gleam` is an AI-optimized version. Part B is approximately 15
   times faster. The comments at the top of the file explain the changes.
-
-The dot in `day_03.ai` is not a valid Gleam module name. Because of this, Gleam does not
-compile this file and shows a warning. This is intentional: the file is for
-reference only.
 
 ## Run the code
 

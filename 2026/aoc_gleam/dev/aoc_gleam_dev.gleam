@@ -3,6 +3,7 @@
 import day_01
 import day_02
 import day_03
+import day_03_ai
 import gleam/float
 import gleam/int
 import gleam/io
@@ -15,7 +16,8 @@ const runs = 20
 pub fn main() -> Nil {
   io.println("Fastest of " <> int.to_string(runs) <> " runs:")
   with_input("input/01.example", fn(input) {
-    report("Day 01 (A + B)", fn() { day_01.solve(input) })
+    report("Day 01 A", fn() { day_01.solve_a(input) })
+    report("Day 01 B", fn() { day_01.solve_b(input) })
   })
   with_input("input/02.input", fn(input) {
     report("Day 02 A", fn() { day_02.solve_a(input) })
@@ -24,6 +26,8 @@ pub fn main() -> Nil {
   with_input("input/03.input", fn(input) {
     report("Day 03 A", fn() { day_03.solve_a(input) })
     report("Day 03 B", fn() { day_03.solve_b(input) })
+    report("Day 03 A (AI)", fn() { day_03_ai.solve_a(input) })
+    report("Day 03 B (AI)", fn() { day_03_ai.solve_b(input) })
   })
 }
 
