@@ -4,6 +4,7 @@ import day_01
 import day_02
 import day_03
 import day_03_ai
+import day_04
 import gleam/float
 import gleam/int
 import gleam/io
@@ -28,6 +29,10 @@ pub fn main() -> Nil {
     report("Day 03 B", fn() { day_03.solve_b(input) })
     report("Day 03 A (AI)", fn() { day_03_ai.solve_a(input) })
     report("Day 03 B (AI)", fn() { day_03_ai.solve_b(input) })
+  })
+  with_input("input/04.input", fn(input) {
+    report("Day 04 A", fn() { day_04.solve_a(input) })
+    report("Day 04 B", fn() { day_04.solve_b(input) })
   })
 }
 
