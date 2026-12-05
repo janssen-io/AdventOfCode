@@ -53,3 +53,19 @@ fn do_filter(input: BitArray, predicate: fn(Int) -> Bool, acc: BitArray) {
     }
   }
 }
+
+/// Only keep items that make the filter predicate true
+pub fn map(input: BitArray, filter f: fn(Int) -> Int) -> BitArray {
+  do_map(input, f, <<>>)
+}
+
+fn do_map(input: BitArray, f: fn(Int) -> Int, acc: BitArray) {
+  case input {
+    <<>> -> acc
+    <<c:int, tail:bytes>> -> do_map(tail, f, <<acc:bits, f(c)>>)
+    o -> {
+      echo o
+      panic as "unexpected case"
+    }
+  }
+}
