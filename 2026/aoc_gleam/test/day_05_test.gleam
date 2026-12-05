@@ -27,13 +27,13 @@ pub fn day_05_button_test() {
 
 pub fn day_05_eval_test() {
   let input = day_05.parse(<<"[9] [*3] [oct]">>, []) |> list.reverse
-  assert day_05.eval(input) == <<"33">>
+  assert day_05.eval(input, False) == <<"33">>
 
   let input = day_05.parse(<<"[9] [*3] [bksp]">>, []) |> list.reverse
-  assert day_05.eval(input) == <<"2">>
+  assert day_05.eval(input, False) == <<"2">>
 
   let input = day_05.parse(<<"[9] [*3] [/9]">>, []) |> list.reverse
-  assert day_05.eval(input) == <<"3">>
+  assert day_05.eval(input, False) == <<"3">>
 }
 
 pub fn day_05_a_example_test() {
@@ -60,6 +60,8 @@ pub fn day_05_input_test() {
     simplifile.read("input/05.input")
     |> result.map(string.trim)
   // do not commit answer
-  day_05.solve_a(contents) |> echo |> int.sum |> echo
-  //   day_05.solve_b(contents) |> echo
+  //   day_05.solve_a(contents) |> echo |> int.sum |> echo
+  let items = day_05.solve_b(contents) |> list.sort(int.compare) |> echo
+  items |> list.length |> echo as "Length:"
+  items |> int.sum |> echo as "Part B:"
 }

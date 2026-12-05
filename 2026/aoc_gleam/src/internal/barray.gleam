@@ -1,5 +1,6 @@
 import gleam/bit_array
 import gleam/list
+import gleam/option.{type Option, None, Some}
 
 /// Splits the array on the designated integer.
 pub fn split(input: BitArray, on: Int) -> List(BitArray) {
@@ -54,7 +55,7 @@ fn do_filter(input: BitArray, predicate: fn(Int) -> Bool, acc: BitArray) {
   }
 }
 
-/// Only keep items that make the filter predicate true
+/// Apply function to every bit (as int)
 pub fn map(input: BitArray, filter f: fn(Int) -> Int) -> BitArray {
   do_map(input, f, <<>>)
 }
@@ -68,4 +69,22 @@ fn do_map(input: BitArray, f: fn(Int) -> Int, acc: BitArray) {
       panic as "unexpected case"
     }
   }
+}
+
+/// Cut and return the two segments
+pub fn get_slice(input: BitArray, at: Int) -> Option(#(BitArray, BitArray)) {
+  let length = bit_array.byte_size(input)
+
+  case at <= 0, input {
+    True, <<init:bytes-size(length + at), tail:bytes-size({ -1 * at })>> ->
+      Some(#(init, tail))
+    False, <<init:bytes-size(at), tail:bytes-size(length - at)>> ->
+      Some(#(init, tail))
+    _, _ -> None
+  }
+}
+
+pub fn unsafe_string(input: BitArray) {
+  let assert Ok(str) = bit_array.to_string(input)
+  str
 }
