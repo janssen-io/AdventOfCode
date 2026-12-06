@@ -4,6 +4,7 @@ import gleam/int
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/result
+import gleam/set.{type Set}
 import internal/barray
 
 const zero = 48
@@ -22,7 +23,7 @@ pub fn solve_a(input: String) {
     input
     |> bit_array.from_string
     |> parse([])
-    |> list.repeat(3)
+    |> list.repeat(4)
     |> list.flatten
     |> fn(r) {
       let threes = list.combinations(r, 3) |> list.flat_map(list.permutations)
@@ -38,6 +39,51 @@ pub fn solve_a(input: String) {
 }
 
 pub fn solve_b(input: String) {
+  // check what numbers you can reach 1 step from 0
+  // save numbers in Set
+  // check what numbers you can reach 1 step from (numbers in set)
+  // save new numbers in Set
+  // Repeat until set size is stable
+
+  let buttons = parse(bit_array.from_string(input), [])
+  let cache = set.new() |> set.insert(<<"0">>)
+
+  let assert Ok(nums) =
+    recurse_cache(buttons, cache, 0)
+    |> set.to_list
+    |> list.map(barray.unsafe_string)
+    |> list.try_map(int.parse)
+  nums
+}
+
+fn recurse_cache(
+  buttons: List(Button),
+  cache: Set(BitArray),
+  previous_size: Int,
+) {
+  echo previous_size as "Cache Size"
+  let current_size = set.size(cache)
+  case current_size > previous_size {
+    True -> recurse_cache(buttons, update_cache(buttons, cache), current_size)
+    False -> cache
+  }
+}
+
+pub fn update_cache(
+  buttons: List(Button),
+  cache: Set(BitArray),
+) -> Set(BitArray) {
+  use cache1, display <- set.fold(cache, cache)
+  use cache2, button <- list.fold(buttons, cache1)
+  let new = press(button, display)
+  let width = bit_array.byte_size(new)
+  case width <= 4 {
+    True -> set.insert(cache2, press(button, display))
+    False -> cache2
+  }
+}
+
+pub fn solve_b_inverse_lossy(input: String) {
   // too low: 35521928
   let buttons = parse(bit_array.from_string(input), [])
   {
