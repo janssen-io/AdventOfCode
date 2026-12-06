@@ -7,12 +7,15 @@ import day_03
 import day_03_ai
 import day_04
 import day_05
+import day_06
+import gleam/dict
 import gleam/float
 import gleam/int
 import gleam/io
 import gleam/option
 import gleam/string
 import internal/bench
+import internal/grid.{Vec2}
 import simplifile
 
 const default_runs = 20
@@ -30,6 +33,7 @@ pub fn main() -> Nil {
       run_day(3, runs)
       run_day(4, runs)
       run_day(5, runs)
+      run_day(6, runs)
     }
   }
 }
@@ -63,7 +67,22 @@ fn run_day(day: Int, runs: Int) -> Nil {
         report("Day 05 A", runs, fn() { day_05.solve_a(input) })
         report("Day 05 B", runs, fn() { day_05.solve_b(input) })
       })
-    _ -> io.println("Unknown day. Available days: 1, 2, 3, 4, 5.")
+    6 ->
+      with_input("input/06.input", fn(input) {
+        report("Day 06 A", runs, fn() { day_06.solve_a(input) })
+        report("Day 06 B", runs, fn() {
+          day_06.solve_b(
+            input,
+            dict.from_list([
+              #("1", Vec2(47, 30)),
+              #("2", Vec2(29, 59)),
+              #("3", Vec2(56, 35)),
+            ]),
+            "2026",
+          )
+        })
+      })
+    _ -> io.println("Unknown day. Available days: 1, 2, 3, 4, 5, 6.")
   }
 }
 

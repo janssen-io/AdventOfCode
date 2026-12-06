@@ -1,8 +1,9 @@
 import gleam/dict
+import gleam/float
 import gleam/int
-import gleam/io
 import gleam/list
 import gleam/option
+import gleam/result
 import gleam/set
 import gleam/string
 import internal/grid.{type Vec2, Vec2, add2}
@@ -14,21 +15,21 @@ pub fn solve_a(input: String) {
 
   let candidates = lights |> dict.filter(is_middle) |> dict.keys
 
-  let distances =
-    candidates
-    |> list.map(fn(key) { #(key, 0) })
-    |> list.map(fn(start) {
-      let dist = distance_to(lights, set.new(), [start], is_corner)
-      #(start.0, dist)
-    })
-    |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
-    |> echo
+  // grid is a square, so the distance to the center is:
+  // walking halfway up and halfway to the right.
+  let assert Ok(width) =
+    int.square_root(dict.size(lights)) |> result.map(float.truncate)
+  let d_to_centre = width / 2 * 2
 
-  distances
-  |> list.take(1)
+  candidates
+  |> list.find(fn(key) {
+    let dist = distance_to(lights, set.new(), [#(key, 0)], is_corner)
+    dist == d_to_centre
+  })
+  |> result.unwrap("ERR")
 }
 
-pub fn solve_b(input: String, knowns: List(Vec2), target: Key) {
+pub fn solve_b(input: String, knowns: dict.Dict(Key, Vec2), target: Key) {
   // Triangulation
   // Find distance from {1, 2, 3} to 2026
   // Then figure out where the circles overlap based on coordinates of {1,2,3}
@@ -37,29 +38,62 @@ pub fn solve_b(input: String, knowns: List(Vec2), target: Key) {
     parse(input)
     |> bidirectional
 
-  let candidates = ["1", "2", "3"]
-  let is_target = fn(k: Key, _) { k == target }
-
-  let distances =
-    candidates
-    |> list.map(fn(key) { #(key, 0) })
-    |> list.map(fn(start) {
-      let dist = distance_to(lights, set.new(), [start], is_target)
-      #(start.0, dist)
+  let extra_points =
+    dict.keys(lights)
+    // manually reduced the sample size by experimentation
+    // commented, because 2 might not be the answer for every input
+    // |> list.take(2)
+    |> list.map(fn(id) {
+      let possible_locations = find_xy(lights, knowns, id) |> set.to_list
+      #(id, possible_locations)
     })
-    |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
+    |> list.filter(fn(p) { list.length(p.1) == 1 })
+    |> list.map(fn(p) {
+      let assert [pos] = p.1
+      #(p.0, pos)
+    })
     |> dict.from_list
-    |> echo
 
-  let assert [l1, l2, l3] = knowns
-  let l1_border = border_of(l1, us_get(distances, "1"))
-  let l2_border = border_of(l2, us_get(distances, "2"))
-  let l3_border = border_of(l3, us_get(distances, "3"))
+  find_xy(lights, dict.merge(knowns, extra_points), target)
+}
 
-  l1_border
-  |> set.from_list
-  |> set.intersection(l2_border |> set.from_list)
-  |> set.intersection(l3_border |> set.from_list)
+pub fn find_xy(
+  lights: Connections,
+  knowns: dict.Dict(Key, Vec2),
+  target: Key,
+) -> set.Set(Vec2) {
+  let is_target = fn(k: Key, _) { k == target }
+  let candidates = dict.keys(knowns)
+  let distances = calculate_distances(lights, candidates, is_target)
+
+  let borders =
+    knowns
+    |> dict.to_list
+    |> list.map(fn(item) {
+      let #(id, pos) = item
+      border_of(pos, us_get(distances, id))
+    })
+
+  let assert [head, ..] = borders
+
+  borders
+  |> list.map(set.from_list)
+  |> list.fold(head |> set.from_list, set.intersection)
+}
+
+fn calculate_distances(
+  lights: Connections,
+  candidates: List(String),
+  is_target,
+) {
+  candidates
+  |> list.map(fn(key) { #(key, 0) })
+  |> list.map(fn(start) {
+    let dist = distance_to(lights, set.new(), [start], is_target)
+    #(start.0, dist)
+  })
+  |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
+  |> dict.from_list
 }
 
 /// Get coordinates of the border of the circle
@@ -119,7 +153,7 @@ pub fn distance_to(
   is_destination: fn(Key, set.Set(Key)) -> Bool,
 ) -> Int {
   case next {
-    [] -> panic as "No Corner Found"
+    [] -> panic as "Destination not found"
     [#(n, d), ..ns] -> {
       let is_seen = set.contains(seen, n)
       let neighbours = us_get(lights, n)
@@ -147,28 +181,17 @@ pub fn distance_to(
   }
 }
 
-fn show(lights: Connections) {
-  io.println("=== SHOW ===")
-  dict.each(lights, fn(key, value) {
-    io.println(key <> ":" <> string.join(set.to_list(value), ","))
-  })
-  io.println("=== END ===")
-  lights
-}
-
 fn is_middle(_: Key, others: set.Set(Key)) {
   set.size(others) == 4
-}
-
-fn is_edge(_: Key, others: set.Set(Key)) {
-  set.size(others) == 3
 }
 
 fn is_corner(_: Key, others: set.Set(Key)) {
   set.size(others) == 2
 }
 
-fn us_get(map: dict.Dict(k, v), key: k) {
-  let assert Ok(value) = dict.get(map, key)
-  value
+fn us_get(map: dict.Dict(String, v), key: String) {
+  case dict.get(map, key) {
+    Ok(value) -> value
+    _ -> panic as { "Unknown key: " <> key }
+  }
 }

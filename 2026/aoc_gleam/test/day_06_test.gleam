@@ -1,4 +1,5 @@
 import day_06
+import gleam/dict
 import gleam/list
 import gleam/result
 import gleam/set
@@ -16,9 +17,8 @@ pub fn solve_a_example_test() {
 3-1
 8-3"
 
-  let assert [#(k, d)] = day_06.solve_a(input) |> echo as "Example A"
-  assert k == "6"
-  assert d == 2
+  let key = day_06.solve_a(input) |> echo as "Example A"
+  assert key == "6"
 }
 
 pub fn solve_b_example_test() {
@@ -32,7 +32,15 @@ pub fn solve_b_example_test() {
 8-3"
 
   let result =
-    day_06.solve_b(input, [Vec2(11, 20), Vec2(10, 22), Vec2(12, 20)], "7")
+    day_06.solve_b(
+      input,
+      dict.from_list([
+        #("1", Vec2(11, 20)),
+        #("2", Vec2(10, 22)),
+        #("3", Vec2(12, 20)),
+      ]),
+      "7",
+    )
     |> echo as "Example B"
 
   assert set.from_list([Vec2(12, 22)]) == result
@@ -104,6 +112,14 @@ pub fn solve_a_input_test() {
     |> result.map(string.trim)
 
   day_06.solve_a(input) |> echo as "Answer A:"
-  day_06.solve_b(input, [Vec2(47, 30), Vec2(29, 59), Vec2(56, 35)], "2026")
+  day_06.solve_b(
+    input,
+    dict.from_list([
+      #("1", Vec2(47, 30)),
+      #("2", Vec2(29, 59)),
+      #("3", Vec2(56, 35)),
+    ]),
+    "2026",
+  )
   |> echo as "Answer B:"
 }
