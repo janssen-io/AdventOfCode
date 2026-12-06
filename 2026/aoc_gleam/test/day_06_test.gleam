@@ -21,5 +21,6 @@ pub fn solve_a_input_test() {
     simplifile.read("input/06.input")
     |> result.map(string.trim)
 
-  day_06.solve_a(input) |> echo
+  //   day_06.solve_a(input) |> echo
+  day_06.solve_b(input) |> echo
 }

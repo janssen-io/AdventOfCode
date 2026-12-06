@@ -15,6 +15,10 @@ pub type Vec3 {
   Vec3(x: Int, y: Int, z: Int)
 }
 
+pub fn add2(a: Vec2, b: Vec2) {
+  Vec2(a.x + b.x, a.y + b.y)
+}
+
 pub fn parse(input: String) -> Grid {
   let lines = string.split(input, "\n")
   let width = case lines {
