@@ -16,10 +16,10 @@ pub fn solve_a(input: String) {
 
   let distances =
     candidates
-    |> list.map(fn(key) {
-      let neighbours = us_get(lights, key) |> set.to_list
-      let dist = distance_to(lights, set.new(), neighbours, 1, is_corner)
-      #(key, dist)
+    |> list.map(fn(key) { #(key, 0) })
+    |> list.map(fn(start) {
+      let dist = distance_to(lights, set.new(), [start], is_corner)
+      #(start.0, dist)
     })
     |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
     |> echo
@@ -28,7 +28,7 @@ pub fn solve_a(input: String) {
   |> list.take(1)
 }
 
-pub fn solve_b(input: String) {
+pub fn solve_b(input: String, knowns: List(Vec2), target: Key) {
   // Triangulation
   // Find distance from {1, 2, 3} to 2026
   // Then figure out where the circles overlap based on coordinates of {1,2,3}
@@ -38,73 +38,47 @@ pub fn solve_b(input: String) {
     |> bidirectional
 
   let candidates = ["1", "2", "3"]
-
-  let is_2026 = fn(k: Key, _) { k == "2026" }
+  let is_target = fn(k: Key, _) { k == target }
 
   let distances =
     candidates
-    |> list.map(fn(key) {
-      let neighbours = us_get(lights, key) |> set.to_list
-      let dist = distance_to(lights, set.new(), neighbours, 0, is_2026)
-      #(key, dist)
+    |> list.map(fn(key) { #(key, 0) })
+    |> list.map(fn(start) {
+      let dist = distance_to(lights, set.new(), [start], is_target)
+      #(start.0, dist)
     })
     |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
     |> dict.from_list
     |> echo
 
-  let l1 = Vec2(47, 30)
-  let l2 = Vec2(29, 59)
-  let l3 = Vec2(56, 35)
-
-  let l1_dist =
-    us_get(distances, "1")
-    |> echo as "l1_dist"
-  let l1_border =
-    int.range(0, l1_dist + 1, [], fn(cs, dx) {
-      let dy = l1_dist - dx
-      [
-        add2(l1, Vec2(dx, dy)),
-        add2(l1, Vec2(-1 * dx, dy)),
-        add2(l1, Vec2(dx, -1 * dy)),
-        add2(l1, Vec2(-1 * dx, -1 * dy)),
-        ..cs
-      ]
-    })
-
-  let l2_dist =
-    us_get(distances, "2")
-    |> echo as "l2_dist"
-  let l2_border =
-    int.range(-1 * l2_dist, l2_dist + 1, [], fn(cs, dx) {
-      let dy = l2_dist - dx
-      [
-        add2(l2, Vec2(dx, dy)),
-        add2(l2, Vec2(-1 * dx, dy)),
-        add2(l2, Vec2(dx, -1 * dy)),
-        add2(l2, Vec2(-1 * dx, -1 * dy)),
-        ..cs
-      ]
-    })
-
-  let l3_dist =
-    us_get(distances, "3")
-    |> echo as "l3_dist"
-  let l3_border =
-    int.range(-1 * l3_dist, l3_dist + 1, [], fn(cs, dx) {
-      let dy = l3_dist - dx
-      [
-        add2(l3, Vec2(dx, dy)),
-        add2(l3, Vec2(-1 * dx, dy)),
-        add2(l3, Vec2(dx, -1 * dy)),
-        add2(l3, Vec2(-1 * dx, -1 * dy)),
-        ..cs
-      ]
-    })
+  let assert [l1, l2, l3] = knowns
+  let l1_border = border_of(l1, us_get(distances, "1"))
+  let l2_border = border_of(l2, us_get(distances, "2"))
+  let l3_border = border_of(l3, us_get(distances, "3"))
 
   l1_border
   |> set.from_list
   |> set.intersection(l2_border |> set.from_list)
   |> set.intersection(l3_border |> set.from_list)
+}
+
+/// Get coordinates of the border of the circle
+pub fn border_of(centre: Vec2, radius: Int) -> List(Vec2) {
+  int.range(0, radius + 1, [], fn(border, dx) {
+    // manhattan distance
+    let dy = radius - dx
+    [
+      // top right
+      add2(centre, Vec2(dx, dy)),
+      // top left
+      add2(centre, Vec2(-1 * dx, dy)),
+      // bottom right
+      add2(centre, Vec2(dx, -1 * dy)),
+      // bottom left
+      add2(centre, Vec2(-1 * dx, -1 * dy)),
+      ..border
+    ]
+  })
 }
 
 pub type Key =
@@ -113,7 +87,7 @@ pub type Key =
 pub type Connections =
   dict.Dict(Key, set.Set(Key))
 
-fn parse(input: String) -> Connections {
+pub fn parse(input: String) -> Connections {
   input
   |> string.split("\n")
   |> list.map(fn(line) {
@@ -127,7 +101,7 @@ fn parse(input: String) -> Connections {
   |> dict.from_list
 }
 
-fn bidirectional(lights: Connections) -> Connections {
+pub fn bidirectional(lights: Connections) -> Connections {
   use lights2, node, children <- dict.fold(lights, lights)
   use lights3, child <- set.fold(children, lights2)
   dict.upsert(lights3, child, fn(other_children) {
@@ -138,27 +112,34 @@ fn bidirectional(lights: Connections) -> Connections {
   })
 }
 
-fn distance_to(
+pub fn distance_to(
   lights: Connections,
   seen: set.Set(Key),
-  next: List(Key),
-  d: Int,
+  next: List(#(Key, Int)),
   is_destination: fn(Key, set.Set(Key)) -> Bool,
 ) -> Int {
   case next {
     [] -> panic as "No Corner Found"
-    [n, ..ns] -> {
+    [#(n, d), ..ns] -> {
       let is_seen = set.contains(seen, n)
       let neighbours = us_get(lights, n)
       case is_seen, is_destination(n, neighbours) {
-        True, _ -> distance_to(lights, seen, ns, d, is_destination)
-        False, True -> d + 1
+        // skip if already seen, this is not the shortest route then.
+        True, _ -> distance_to(lights, seen, ns, is_destination)
+        // destination found via shortest route.
+        False, True -> d
+        // destination not found yet, continue with previous candidates first
         False, False ->
           distance_to(
             lights,
             set.insert(seen, n),
-            list.append(ns, set.to_list(us_get(lights, n))),
-            d + 1,
+            list.append(
+              ns,
+              us_get(lights, n)
+                |> set.to_list
+                |> list.map(fn(nx) { #(nx, d + 1) }),
+            )
+              |> list.sort(fn(a, b) { int.compare(a.1, b.1) }),
             is_destination,
           )
       }
