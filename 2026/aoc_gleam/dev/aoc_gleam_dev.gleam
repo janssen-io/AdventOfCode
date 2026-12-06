@@ -6,6 +6,7 @@ import day_02
 import day_03
 import day_03_ai
 import day_04
+import day_05
 import gleam/float
 import gleam/int
 import gleam/io
@@ -28,6 +29,7 @@ pub fn main() -> Nil {
       run_day(2, runs)
       run_day(3, runs)
       run_day(4, runs)
+      run_day(5, runs)
     }
   }
 }
@@ -56,7 +58,12 @@ fn run_day(day: Int, runs: Int) -> Nil {
         report("Day 04 A", runs, fn() { day_04.solve_a(input) })
         report("Day 04 B", runs, fn() { day_04.solve_b(input) })
       })
-    _ -> io.println("Unknown day. Available days: 1, 2, 3, 4.")
+    5 ->
+      with_input("input/05.input", fn(input) {
+        report("Day 05 A", runs, fn() { day_05.solve_a(input) })
+        report("Day 05 B", runs, fn() { day_05.solve_b(input) })
+      })
+    _ -> io.println("Unknown day. Available days: 1, 2, 3, 4, 5.")
   }
 }
 
