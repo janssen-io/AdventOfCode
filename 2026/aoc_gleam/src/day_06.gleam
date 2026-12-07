@@ -42,7 +42,7 @@ pub fn solve_b(input: String, knowns: dict.Dict(Key, Vec2), target: Key) {
     dict.keys(lights)
     // manually reduced the sample size by experimentation
     // commented, because 2 might not be the answer for every input
-    // |> list.take(2)
+    |> list.take(2)
     |> list.map(fn(id) {
       let possible_locations = find_xy(lights, knowns, id) |> set.to_list
       #(id, possible_locations)

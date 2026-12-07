@@ -1,3 +1,4 @@
+import gleam/int
 import gleam/list
 import gleam/result
 import gleam/string
@@ -17,6 +18,28 @@ pub type Vec3 {
 
 pub fn add2(a: Vec2, b: Vec2) {
   Vec2(a.x + b.x, a.y + b.y)
+}
+
+pub fn mul(a: Vec2, multiplier: Int) {
+  Vec2(a.x * multiplier, a.y * multiplier)
+}
+
+pub fn div(a: Vec2, divider: Int) {
+  Vec2(a.x / divider, a.y / divider)
+}
+
+/// Parse a Vec2 from a string in the format of "x,y"
+pub fn vec2_parse(xy: String) {
+  let assert [a, b] = string.split(xy, ",")
+  let assert Ok(x) = int.parse(a)
+  let assert Ok(y) = int.parse(b)
+  Vec2(x, y)
+}
+
+/// Convert a Vec2 to a string in the format of "x,y"
+pub fn vec2_show(xy: Vec2) {
+  let Vec2(x, y) = xy
+  int.to_string(x) <> "," <> int.to_string(y)
 }
 
 pub fn parse(input: String) -> Grid {
