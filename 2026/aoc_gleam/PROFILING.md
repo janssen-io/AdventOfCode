@@ -69,7 +69,7 @@ start with.
 - **The profiler makes code slower.** Each call is traced, so an 11 ms solution
   can take 150 ms. Use the percentages and call counts, not the absolute times.
 - **Compare before and after.** Profile, change one thing, then profile again.
-  Then confirm the gain with a benchmark (`gleam dev`), because only the
+  Then confirm the gain with a benchmark (`gleam run`), because only the
   benchmark shows the real speed.
 - **Work inside one function is not split.** If two versions have the same
   calls but a different speed, the cause is inside a function body. The

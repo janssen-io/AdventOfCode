@@ -31,20 +31,28 @@ The puzzle inputs are not in git. Before you start, put your inputs in
 `input/`, with the names `01.input`, `02.input` and so on.
 
 ```sh
-gleam test  # Run the tests and show the answers.
-gleam dev          # Measure every solved day (fastest of 20 runs).
-gleam dev 100      # Measure every solved day (fastest of 100 runs).
-gleam dev 100 4    # Measure day 4 (fastest of 100 runs).
+gleam test         # Run the tests and show the answers.
+gleam dev 7        # Create solution, test, and empty input files for day 7.
+gleam run          # Measure every solved day (fastest of 20 runs).
+gleam run 100      # Measure every solved day (fastest of 100 runs).
+gleam run 100 4    # Measure day 4 (fastest of 100 runs).
 ```
 
 Some tests read a file from `input/`. If the file is not there, the test fails.
 This is intentional.
 
+`gleam dev DAY` accepts days 1–25 and refuses to overwrite any existing
+scaffold file, including `input/DAY.input`. Do not run scaffold commands
+concurrently: the file checks are not atomic. Fill in the generated input
+and solution, and add example tests for the puzzle.
+The generated input test follows the existing convention: it reads the local
+input, prints both answers, and fails until the solution is implemented.
+
 ## Measure and profile
 
-- `gleam dev` runs `dev/aoc_gleam_dev.gleam`. It shows the time of each part.
+- `gleam run` runs `src/aoc_gleam.gleam`. It shows the time of each part.
   It uses 20 runs by default. Pass a positive run count to change it. Add a day
-  number to run only that day, such as `gleam dev 100 4` for day 4 with 100 runs.
+  number to run only that day, such as `gleam run 100 4` for day 4 with 100 runs.
   When you solve a new day, add it to this file and update the table above.
 - `src/internal/bench.gleam` has the timing helpers. Use
   `bench.time` for one run and `bench.best_of` for the fastest of many runs.
