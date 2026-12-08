@@ -8,6 +8,8 @@ import day_03_ai
 import day_04
 import day_05
 import day_06
+import day_07
+import day_08
 import gleam/dict
 import gleam/float
 import gleam/int
@@ -34,6 +36,8 @@ pub fn main() -> Nil {
       run_day(4, runs)
       run_day(5, runs)
       run_day(6, runs)
+      run_day(7, runs)
+      run_day(8, runs)
     }
   }
 }
@@ -82,7 +86,17 @@ fn run_day(day: Int, runs: Int) -> Nil {
           )
         })
       })
-    _ -> io.println("Unknown day. Available days: 1, 2, 3, 4, 5, 6.")
+    7 ->
+      with_input("input/07.input", fn(input) {
+        report("Day 07 A", runs, fn() { day_07.solve_a(input) })
+        report("Day 07 B", runs, fn() { day_07.solve_b(input) })
+      })
+    8 ->
+      with_input("input/08.input", fn(input) {
+        report("Day 08 A", runs, fn() { day_08.solve_a(input) })
+        report("Day 08 B", runs, fn() { day_08.solve_b(input) })
+      })
+    _ -> io.println("Unknown day. Available days: 1, 2, 3, 4, 5, 6, 7, 8.")
   }
 }
 
@@ -120,7 +134,7 @@ pub fn with_input(path: String, run: fn(String) -> Nil) -> Nil {
 }
 
 fn report(label: String, runs: Int, solve: fn() -> a) -> Nil {
-  let ms = int.to_float(bench.best_of(runs, solve)) /. 1000.0
+  let ms = int.to_float(bench.best_of(runs, solve)) /. 1.0
   io.println(
     label <> ": " <> float.to_string(float.to_precision(ms, 4)) <> " ms",
   )
