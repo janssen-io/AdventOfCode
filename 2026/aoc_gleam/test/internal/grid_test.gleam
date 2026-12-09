@@ -1,3 +1,4 @@
+import gleam/result
 import internal/grid.{Vec2}
 
 pub fn grid_test() {
@@ -6,6 +7,6 @@ pub fn grid_test() {
   assert grid.get(m, Vec2(0, 0)) == Ok("0")
   assert grid.get(m, Vec2(0, 1)) == Ok("6")
   assert grid.get(m, Vec2(5, 1)) == Ok("B")
-  assert grid.get(m, Vec2(0, 2)) == Error(Nil)
-  assert grid.get(m, Vec2(6, 0)) == Error(Nil)
+  assert grid.get(m, Vec2(0, 2)) |> result.is_error
+  assert grid.get(m, Vec2(6, 0)) |> result.is_error
 }

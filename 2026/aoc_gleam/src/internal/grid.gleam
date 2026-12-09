@@ -43,23 +43,41 @@ pub fn vec2_show(xy: Vec2) {
 }
 
 pub fn parse(input: String) -> Grid {
-  let lines = string.split(input, "\n")
+  let in = input |> string.replace("\r\n", "\n")
+  let lines = in |> string.split("\n")
   let width = case lines {
     [first, ..] -> string.byte_size(first)
     [] -> 0
   }
-  Grid(map: <<input:utf8>>, width: width, height: list.length(lines))
+  Grid(map: <<in:utf8>>, width: width, height: list.length(lines))
 }
 
-pub fn get(grid: Grid, p: Vec2) -> Result(String, Nil) {
+pub fn eq(a: Grid, b: Grid) {
+  a.map == b.map
+}
+
+pub fn get(grid: Grid, p: Vec2) -> Result(String, String) {
   let offset = p.y * { grid.width + 1 } + p.x
   case grid.map {
-    <<_:bytes-size(offset), "\n", _:bytes>> -> Error(Nil)
+    <<_:bytes-size(offset), "\n", _:bytes>> -> Error("Newline not part of grid")
     <<_:bytes-size(offset), char, _:bytes>> -> {
-      use points <- result.map(string.utf_codepoint(char))
-      string.from_utf_codepoints([points])
+      string.utf_codepoint(char)
+      |> result.map(fn(points) { string.from_utf_codepoints([points]) })
+      |> result.replace_error(
+        "Item at (" <> vec2_show(p) <> ") is not a string",
+      )
     }
-    _ -> Error(Nil)
+    _ -> Error(int.to_string(offset) <> " (" <> vec2_show(p) <> ") too large.")
+  }
+}
+
+pub fn set(grid: Grid, p: Vec2, value: String) -> Result(Grid, String) {
+  let offset = p.y * { grid.width + 1 } + p.x
+  case grid.map {
+    <<_:bytes-size(offset), "\n", _:bytes>> -> Error("Cannot replace newline")
+    <<prefix:bytes-size(offset), _, suffix:bytes>> ->
+      Ok(Grid(..grid, map: <<prefix:bits, value:utf8, suffix:bits>>))
+    _ -> Error("Position not on grid")
   }
 }
 
