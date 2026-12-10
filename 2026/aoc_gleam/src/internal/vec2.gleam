@@ -5,8 +5,24 @@ pub type Vec2 {
   Vec2(x: Int, y: Int)
 }
 
+/// 0, -1
+pub const up = Vec2(0, -1)
+
+/// 0, 1
+pub const down = Vec2(0, 1)
+
+/// 1, 0
+pub const right = Vec2(1, 0)
+
+/// -1, 0
+pub const left = Vec2(-1, 0)
+
 pub fn add(a: Vec2, b: Vec2) {
   Vec2(a.x + b.x, a.y + b.y)
+}
+
+pub fn sub(p: Vec2, q: Vec2) {
+  Vec2(p.x - q.x, p.y - q.y)
 }
 
 pub fn mul(a: Vec2, multiplier: Int) {
