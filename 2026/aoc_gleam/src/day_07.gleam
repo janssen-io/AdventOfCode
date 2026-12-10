@@ -7,7 +7,7 @@ import internal/vec2.{type Vec2}
 pub fn solve_a(input: String) -> String {
   let map = parse(input)
   let route = sort_topo(map)
-  let solution = walk(map, route) |> echo
+  let solution = walk(map, route)
   let assert At(p) = us_get(solution, shovel)
   vec2.show(p)
 }

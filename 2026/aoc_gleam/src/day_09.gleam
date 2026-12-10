@@ -15,7 +15,6 @@ import internal/vec2.{type Vec2, Vec2}
 pub fn solve_a(input: String) -> Int {
   grid.parse(input)
   |> fn(pcb) { fixpoint(update_grid, pcb, grid.eq) }
-  |> echo as "PCB A"
   |> cost_pcb
 }
 
@@ -167,7 +166,11 @@ type State {
 }
 
 fn is_complete(state: State) -> Bool {
-  state.remaining == 0
+  case state.remaining < 800 {
+    True -> echo state.remaining
+    False -> state.remaining
+  }
+  == 0
 }
 
 fn print(state: State) -> Nil {
