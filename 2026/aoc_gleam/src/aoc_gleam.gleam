@@ -17,7 +17,7 @@ import gleam/io
 import gleam/option
 import gleam/string
 import internal/bench
-import internal/grid.{Vec2}
+import internal/vec2.{Vec2}
 import simplifile
 
 const default_runs = 20

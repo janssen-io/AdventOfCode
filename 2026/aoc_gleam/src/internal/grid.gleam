@@ -2,44 +2,11 @@ import gleam/int
 import gleam/list
 import gleam/result
 import gleam/string
+import internal/vec2.{type Vec2}
 
 /// Fast implementation of a text-based grid as often seen in AoC.
 pub type Grid {
   Grid(map: BitArray, width: Int, height: Int)
-}
-
-pub type Vec2 {
-  Vec2(x: Int, y: Int)
-}
-
-pub type Vec3 {
-  Vec3(x: Int, y: Int, z: Int)
-}
-
-pub fn add2(a: Vec2, b: Vec2) {
-  Vec2(a.x + b.x, a.y + b.y)
-}
-
-pub fn mul(a: Vec2, multiplier: Int) {
-  Vec2(a.x * multiplier, a.y * multiplier)
-}
-
-pub fn div(a: Vec2, divider: Int) {
-  Vec2(a.x / divider, a.y / divider)
-}
-
-/// Parse a Vec2 from a string in the format of "x,y"
-pub fn vec2_parse(xy: String) {
-  let assert [a, b] = string.split(xy, ",")
-  let assert Ok(x) = int.parse(a)
-  let assert Ok(y) = int.parse(b)
-  Vec2(x, y)
-}
-
-/// Convert a Vec2 to a string in the format of "x,y"
-pub fn vec2_show(xy: Vec2) {
-  let Vec2(x, y) = xy
-  int.to_string(x) <> "," <> int.to_string(y)
 }
 
 pub fn parse(input: String) -> Grid {
@@ -64,10 +31,10 @@ pub fn get(grid: Grid, p: Vec2) -> Result(String, String) {
       string.utf_codepoint(char)
       |> result.map(fn(points) { string.from_utf_codepoints([points]) })
       |> result.replace_error(
-        "Item at (" <> vec2_show(p) <> ") is not a string",
+        "Item at (" <> vec2.show(p) <> ") is not a string",
       )
     }
-    _ -> Error(int.to_string(offset) <> " (" <> vec2_show(p) <> ") too large.")
+    _ -> Error(int.to_string(offset) <> " (" <> vec2.show(p) <> ") too large.")
   }
 }
 

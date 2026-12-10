@@ -1,18 +1,18 @@
 import gleam/dict
 import gleam/list
-import gleam/option.{None, Some}
+import gleam/option.{Some}
 import gleam/string
-import internal/grid.{type Vec2, Vec2, add2, div, mul, vec2_parse, vec2_show}
+import internal/vec2.{type Vec2}
 
 pub fn solve_a(input: String) -> String {
   let map = parse(input)
   let route = sort_topo(map)
   let solution = walk(map, route) |> echo
   let assert At(p) = us_get(solution, shovel)
-  vec2_show(p)
+  vec2.show(p)
 }
 
-pub fn solve_b(input: String) -> Int {
+pub fn solve_b(_input: String) -> Int {
   todo
 }
 
@@ -35,9 +35,9 @@ fn parse(input: String) -> Map {
   |> string.split("\n")
   |> list.fold(dict.new(), fn(acc, line) {
     case string.split(line, " ") {
-      [id, "is", "at", xy] -> dict.insert(acc, id, At(vec2_parse(xy)))
+      [id, "is", "at", xy] -> dict.insert(acc, id, At(vec2.parse(xy)))
       [id, "is", "between", a, "and", b] -> dict.insert(acc, id, Between(a, b))
-      [id, "is", xy, "from", b] -> dict.insert(acc, id, Rel(vec2_parse(xy), b))
+      [id, "is", xy, "from", b] -> dict.insert(acc, id, Rel(vec2.parse(xy), b))
       _ -> acc
     }
   })
@@ -55,7 +55,6 @@ fn do_sort_topo(map: Map, start: Key, route: List(Key)) -> List(Key) {
       do_sort_topo(map, a, [a])
       |> list.append(do_sort_topo(map, b, [b, ..route]))
     Ok(Rel(_, b)) -> do_sort_topo(map, b, [b, ..route])
-    _ -> route
   }
 }
 
@@ -68,12 +67,12 @@ fn walk(map: Map, route: List(Key)) {
           At(xy) -> At(xy)
           Rel(xy, d) -> {
             let assert At(p) = us_get(new_map, d)
-            At(add2(p, xy))
+            At(vec2.add(p, xy))
           }
           Between(c, d) -> {
             let assert At(p) = us_get(new_map, c)
             let assert At(q) = us_get(new_map, d)
-            let delta = div(add2(p, q), 2)
+            let delta = vec2.div(vec2.add(p, q), 2)
             At(delta)
           }
         }

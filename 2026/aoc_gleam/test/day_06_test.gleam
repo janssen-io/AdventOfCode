@@ -4,7 +4,7 @@ import gleam/list
 import gleam/result
 import gleam/set
 import gleam/string
-import internal/grid.{Vec2}
+import internal/vec2.{Vec2}
 import simplifile
 
 pub fn solve_a_example_test() {

@@ -6,7 +6,7 @@ import gleam/option
 import gleam/result
 import gleam/set
 import gleam/string
-import internal/grid.{type Vec2, Vec2, add2}
+import internal/vec2.{type Vec2, Vec2}
 
 pub fn solve_a(input: String) {
   let lights =
@@ -103,13 +103,13 @@ pub fn border_of(centre: Vec2, radius: Int) -> List(Vec2) {
     let dy = radius - dx
     [
       // top right
-      add2(centre, Vec2(dx, dy)),
+      vec2.add(centre, Vec2(dx, dy)),
       // top left
-      add2(centre, Vec2(-1 * dx, dy)),
+      vec2.add(centre, Vec2(-1 * dx, dy)),
       // bottom right
-      add2(centre, Vec2(dx, -1 * dy)),
+      vec2.add(centre, Vec2(dx, -1 * dy)),
       // bottom left
-      add2(centre, Vec2(-1 * dx, -1 * dy)),
+      vec2.add(centre, Vec2(-1 * dx, -1 * dy)),
       ..border
     ]
   })

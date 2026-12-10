@@ -1,16 +1,16 @@
 import gleam/int
 import gleam/list
 import gleam/result
-import internal/grid.{type Vec2, Vec2}
+import internal/grid
+import internal/vec2.{type Vec2, Vec2}
 
 pub fn solve_a(input: String) -> Int {
-  let solved =
-    grid.parse(input)
-    |> fn(pcb) { fixpoint(update_grid, pcb, grid.eq) }
-    |> cost_pcb
+  grid.parse(input)
+  |> fn(pcb) { fixpoint(update_grid, pcb, grid.eq) }
+  |> cost_pcb
 }
 
-pub fn solve_b(input: String) -> Int {
+pub fn solve_b(_input: String) -> Int {
   todo
 }
 
@@ -31,7 +31,7 @@ fn update_grid(pcb: grid.Grid) -> grid.Grid {
 fn update(pcb: grid.Grid, pos: Vec2) -> grid.Grid {
   let assert [t, r, d, l] =
     [Vec2(0, -1), Vec2(1, 0), Vec2(0, 1), Vec2(-1, 0)]
-    |> list.map(fn(offset) { grid.get(pcb, grid.add2(offset, pos)) })
+    |> list.map(fn(offset) { grid.get(pcb, vec2.add(offset, pos)) })
     |> list.map(fn(current) { result.unwrap(current, "#") })
     |> list.index_map(fn(item, index) { get_type(item, index) })
 
@@ -101,7 +101,7 @@ fn cost(char: String) -> Int {
 }
 
 fn cost_at(pcb: grid.Grid, x: Int, y: Int) -> Int {
-  let assert Ok(char) = grid.get(pcb, grid.Vec2(x, y))
+  let assert Ok(char) = grid.get(pcb, Vec2(x, y))
   let cost = cost(char) * { 1 + y + x * 1000 }
   cost
 }

@@ -1,7 +1,6 @@
 import gleam/float
 import gleam/int
 import gleam/list
-import gleam/result
 import gleam/string
 
 pub fn solve_a(input: String) -> String {

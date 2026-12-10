@@ -2,7 +2,7 @@ import gleam/list
 import gleam/set
 import gleam/string
 
-import internal/grid.{type Vec2, Vec2}
+import internal/vec2.{type Vec2, Vec2}
 
 type Forest =
   set.Set(Vec2)

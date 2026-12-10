@@ -1,5 +1,6 @@
 import gleam/result
-import internal/grid.{Vec2}
+import internal/grid
+import internal/vec2.{Vec2}
 
 pub fn grid_test() {
   let m = grid.parse("012345\n6789AB")
